@@ -102,6 +102,7 @@ export function BookingModal({ event, services, isOpen, onClose }: BookingModalP
   };
 
   const handleSubmit = (data: BookingFormData) => {
+    console.log("handleSubmit called with:", data);
     if (!event) return;
     
     // Get current user from localStorage
@@ -176,7 +177,14 @@ export function BookingModal({ event, services, isOpen, onClose }: BookingModalP
 
           {/* Booking Form */}
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-6" data-testid="form-booking">
+            <form onSubmit={form.handleSubmit(handleSubmit, (errors) => {
+              console.log("Form validation errors:", errors);
+              toast({
+                title: "Form Error",
+                description: "Please check all required fields",
+                variant: "destructive",
+              });
+            })} className="space-y-6" data-testid="form-booking">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField
                   control={form.control}
