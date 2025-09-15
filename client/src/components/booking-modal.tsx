@@ -23,7 +23,14 @@ interface BookingModalProps {
   onClose: () => void;
 }
 
-type BookingFormData = z.infer<typeof insertBookingSchema>;
+// Custom form schema that excludes computed fields (userId, eventId, totalAmount)
+const bookingFormSchema = insertBookingSchema.omit({
+  userId: true,
+  eventId: true,
+  totalAmount: true,
+});
+
+type BookingFormData = z.infer<typeof bookingFormSchema>;
 
 export function BookingModal({ event, services, isOpen, onClose }: BookingModalProps) {
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
@@ -31,7 +38,7 @@ export function BookingModal({ event, services, isOpen, onClose }: BookingModalP
   const queryClient = useQueryClient();
 
   const form = useForm<BookingFormData>({
-    resolver: zodResolver(insertBookingSchema),
+    resolver: zodResolver(bookingFormSchema),
     defaultValues: {
       customerName: "",
       customerEmail: "",
@@ -44,7 +51,7 @@ export function BookingModal({ event, services, isOpen, onClose }: BookingModalP
   });
 
   const bookingMutation = useMutation({
-    mutationFn: async (data: BookingFormData) => {
+    mutationFn: async (data: z.infer<typeof insertBookingSchema>) => {
       const res = await apiRequest("POST", "/api/bookings", data);
       return res.json();
     },
@@ -106,7 +113,7 @@ export function BookingModal({ event, services, isOpen, onClose }: BookingModalP
     if (!event) return;
     
     // Get current user from localStorage
-    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    const user = JSON.parse(localStorage.getItem('current_user') || '{}');
     if (!user.id) {
       toast({
         title: "Error",
