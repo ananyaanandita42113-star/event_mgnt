@@ -13,7 +13,7 @@ interface EventCardProps {
 export function EventCard({ event, category, services = [], onClick }: EventCardProps) {
   const formatPrice = (price: number) => {
     if (price === 0) return "Free";
-    return `$${(price / 100).toLocaleString()}`;
+    return `₹${(price / 100).toLocaleString()}`;
   };
 
   const formatDate = (date: Date) => {

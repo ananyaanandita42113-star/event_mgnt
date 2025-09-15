@@ -71,7 +71,7 @@ export function TicketModal({ booking, event, isOpen, onClose }: TicketModalProp
             <div className="flex justify-between">
               <span className="text-slate-600">Total Amount:</span>
               <span className="font-medium" data-testid="text-ticket-amount">
-                ${(booking.totalAmount / 100).toLocaleString()}
+                ₹{(booking.totalAmount / 100).toLocaleString()}
               </span>
             </div>
             <div className="flex justify-between">

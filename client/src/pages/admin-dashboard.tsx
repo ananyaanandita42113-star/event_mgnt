@@ -165,7 +165,7 @@ export default function AdminDashboard() {
 
   const formatPrice = (price: number) => {
     if (price === 0) return "Free";
-    return `$${(price / 100).toLocaleString()}`;
+    return `₹${(price / 100).toLocaleString()}`;
   };
 
   const formatDate = (date: Date) => {
@@ -227,7 +227,7 @@ export default function AdminDashboard() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold" data-testid="stat-revenue">
-                    ${(((stats as any)?.revenue || 0) / 100).toLocaleString()}
+                    ₹{(((stats as any)?.revenue || 0) / 100).toLocaleString()}
                   </div>
                 </CardContent>
               </Card>

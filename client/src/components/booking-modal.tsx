@@ -70,7 +70,7 @@ export function BookingModal({ event, services, isOpen, onClose }: BookingModalP
 
   const formatPrice = (price: number) => {
     if (price === 0) return "Free";
-    return `$${(price / 100).toLocaleString()}`;
+    return `₹${(price / 100).toLocaleString()}`;
   };
 
   const formatDate = (date: Date) => {
@@ -84,7 +84,8 @@ export function BookingModal({ event, services, isOpen, onClose }: BookingModalP
   const calculateTotal = () => {
     if (!event) return 0;
     
-    const basePrice = event.price;
+    const guestCount = form.getValues('guestCount') || 1;
+    const basePrice = event.price * guestCount; // Per-person pricing
     const additionalServicesPrice = selectedServices.reduce((total, serviceId) => {
       const service = services.find(s => s.id === serviceId);
       return total + (service?.price || 0);
@@ -104,10 +105,22 @@ export function BookingModal({ event, services, isOpen, onClose }: BookingModalP
   const handleSubmit = (data: BookingFormData) => {
     if (!event) return;
     
+    // Get current user from localStorage
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    if (!user.id) {
+      toast({
+        title: "Error",
+        description: "Please log in to make a booking",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     const totalAmount = calculateTotal();
     
     bookingMutation.mutate({
       ...data,
+      userId: user.id,
       eventId: event.id,
       additionalServiceIds: selectedServices,
       totalAmount,
@@ -205,20 +218,22 @@ export function BookingModal({ event, services, isOpen, onClose }: BookingModalP
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Number of Guests</FormLabel>
-                      <Select onValueChange={(value) => field.onChange(parseInt(value))} defaultValue={field.value?.toString()}>
-                        <FormControl>
-                          <SelectTrigger data-testid="select-guest-count">
-                            <SelectValue placeholder="Select guest count" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="1">1-10</SelectItem>
-                          <SelectItem value="25">11-25</SelectItem>
-                          <SelectItem value="50">26-50</SelectItem>
-                          <SelectItem value="100">51-100</SelectItem>
-                          <SelectItem value="200">100+</SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <FormControl>
+                        <Input 
+                          type="number"
+                          placeholder="Enter number of guests"
+                          min={1}
+                          max={1000}
+                          {...field}
+                          onChange={(e) => {
+                            const value = parseInt(e.target.value);
+                            field.onChange(value);
+                            // Force re-render to update pricing
+                            setSelectedServices([...selectedServices]);
+                          }}
+                          data-testid="input-guest-count"
+                        />
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -276,8 +291,16 @@ export function BookingModal({ event, services, isOpen, onClose }: BookingModalP
                 <h4 className="font-medium mb-3" data-testid="text-booking-summary">Booking Summary</h4>
                 <div className="space-y-2 text-sm">
                   <div className="flex justify-between">
-                    <span>Base Event Cost</span>
+                    <span>Base Event Cost (per person)</span>
                     <span data-testid="text-base-price">{formatPrice(event.price)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Guests</span>
+                    <span data-testid="text-guest-count">{form.watch('guestCount') || 1}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span>Total Event Cost</span>
+                    <span data-testid="text-total-event-price">{formatPrice(event.price * (form.watch('guestCount') || 1))}</span>
                   </div>
                   {selectedServices.length > 0 && (
                     <div className="flex justify-between">
@@ -306,7 +329,7 @@ export function BookingModal({ event, services, isOpen, onClose }: BookingModalP
                   Cancel
                 </Button>
                 <Button type="submit" disabled={bookingMutation.isPending} className="flex-1" data-testid="button-submit-booking">
-                  <CreditCard className="mr-2 h-4 w-4" />
+                  <Calendar className="mr-2 h-4 w-4" />
                   {bookingMutation.isPending ? "Booking..." : "Book Now"}
                 </Button>
               </div>

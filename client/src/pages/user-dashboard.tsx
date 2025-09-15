@@ -240,7 +240,7 @@ export default function UserDashboard() {
                           <div>
                             <p className="text-slate-500">Amount</p>
                             <p className="font-medium" data-testid={`booking-amount-${booking.id}`}>
-                              ${(booking.totalAmount / 100).toLocaleString()}
+                              ₹{(booking.totalAmount / 100).toLocaleString()}
                             </p>
                           </div>
                         </div>
