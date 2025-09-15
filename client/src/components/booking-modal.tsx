@@ -39,7 +39,6 @@ export function BookingModal({ event, services, isOpen, onClose }: BookingModalP
       guestCount: 1,
       specialRequests: "",
       additionalServiceIds: [],
-      totalAmount: 0,
       status: "confirmed",
     },
   });
@@ -49,10 +48,10 @@ export function BookingModal({ event, services, isOpen, onClose }: BookingModalP
       const res = await apiRequest("POST", "/api/bookings", data);
       return res.json();
     },
-    onSuccess: () => {
+    onSuccess: (booking) => {
       toast({
-        title: "Success",
-        description: "Booking created successfully!",
+        title: "Booking Confirmed! 🎉",
+        description: `Your booking for "${event?.title}" has been confirmed. Booking ID: ${booking.bookingNumber}`,
       });
       queryClient.invalidateQueries({ queryKey: ['/api/bookings'] });
       onClose();
@@ -103,12 +102,7 @@ export function BookingModal({ event, services, isOpen, onClose }: BookingModalP
   };
 
   const handleSubmit = (data: BookingFormData) => {
-    console.log("Form submitted with data:", data); // Debug log
-    
-    if (!event) {
-      console.log("No event found");
-      return;
-    }
+    if (!event) return;
     
     // Get current user from localStorage
     const user = JSON.parse(localStorage.getItem('user') || '{}');
@@ -123,6 +117,15 @@ export function BookingModal({ event, services, isOpen, onClose }: BookingModalP
     
     const totalAmount = calculateTotal();
     
+    if (totalAmount <= 0) {
+      toast({
+        title: "Error", 
+        description: "Invalid booking amount",
+        variant: "destructive",
+      });
+      return;
+    }
+    
     const bookingData = {
       ...data,
       userId: user.id,
@@ -130,8 +133,6 @@ export function BookingModal({ event, services, isOpen, onClose }: BookingModalP
       additionalServiceIds: selectedServices.length > 0 ? selectedServices : null,
       totalAmount,
     };
-    
-    console.log("Submitting booking data:", bookingData); // Debug log
     
     bookingMutation.mutate(bookingData);
   };
@@ -342,11 +343,6 @@ export function BookingModal({ event, services, isOpen, onClose }: BookingModalP
                   disabled={bookingMutation.isPending} 
                   className="flex-1" 
                   data-testid="button-submit-booking"
-                  onClick={() => {
-                    console.log("Book Now button clicked");
-                    console.log("Form errors:", form.formState.errors);
-                    console.log("Form values:", form.getValues());
-                  }}
                 >
                   <Calendar className="mr-2 h-4 w-4" />
                   {bookingMutation.isPending ? "Booking..." : "Book Now"}
