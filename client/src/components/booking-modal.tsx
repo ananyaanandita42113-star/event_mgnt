@@ -103,7 +103,12 @@ export function BookingModal({ event, services, isOpen, onClose }: BookingModalP
   };
 
   const handleSubmit = (data: BookingFormData) => {
-    if (!event) return;
+    console.log("Form submitted with data:", data); // Debug log
+    
+    if (!event) {
+      console.log("No event found");
+      return;
+    }
     
     // Get current user from localStorage
     const user = JSON.parse(localStorage.getItem('user') || '{}');
@@ -118,13 +123,17 @@ export function BookingModal({ event, services, isOpen, onClose }: BookingModalP
     
     const totalAmount = calculateTotal();
     
-    bookingMutation.mutate({
+    const bookingData = {
       ...data,
       userId: user.id,
       eventId: event.id,
-      additionalServiceIds: selectedServices,
+      additionalServiceIds: selectedServices.length > 0 ? selectedServices : null,
       totalAmount,
-    });
+    };
+    
+    console.log("Submitting booking data:", bookingData); // Debug log
+    
+    bookingMutation.mutate(bookingData);
   };
 
   if (!event) return null;
@@ -328,7 +337,17 @@ export function BookingModal({ event, services, isOpen, onClose }: BookingModalP
                 <Button type="button" variant="outline" onClick={onClose} className="flex-1" data-testid="button-cancel-booking">
                   Cancel
                 </Button>
-                <Button type="submit" disabled={bookingMutation.isPending} className="flex-1" data-testid="button-submit-booking">
+                <Button 
+                  type="submit" 
+                  disabled={bookingMutation.isPending} 
+                  className="flex-1" 
+                  data-testid="button-submit-booking"
+                  onClick={() => {
+                    console.log("Book Now button clicked");
+                    console.log("Form errors:", form.formState.errors);
+                    console.log("Form values:", form.getValues());
+                  }}
+                >
                   <Calendar className="mr-2 h-4 w-4" />
                   {bookingMutation.isPending ? "Booking..." : "Book Now"}
                 </Button>
