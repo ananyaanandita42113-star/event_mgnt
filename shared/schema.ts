@@ -51,6 +51,8 @@ export const bookings = pgTable("bookings", {
   customerEmail: text("customer_email").notNull(),
   customerPhone: text("customer_phone").notNull(),
   guestCount: integer("guest_count").notNull(),
+  bookingDate: text("booking_date").notNull(),
+  bookingTime: text("booking_time").notNull(),
   specialRequests: text("special_requests"),
   additionalServiceIds: text("additional_service_ids").array().default([]),
   totalAmount: integer("total_amount").notNull(), // in cents

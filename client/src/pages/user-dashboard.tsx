@@ -217,7 +217,7 @@ export default function UserDashboard() {
                           </div>
                         </div>
                         
-                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 text-sm">
+                        <div className="grid grid-cols-1 md:grid-cols-5 gap-4 text-sm">
                           <div>
                             <p className="text-slate-500">Booking ID</p>
                             <p className="font-medium" data-testid={`booking-number-${booking.id}`}>
@@ -241,6 +241,12 @@ export default function UserDashboard() {
                             <p className="text-slate-500">Amount</p>
                             <p className="font-medium" data-testid={`booking-amount-${booking.id}`}>
                               ₹{(booking.totalAmount / 100).toLocaleString()}
+                            </p>
+                          </div>
+                          <div>
+                            <p className="text-slate-500">Date & Time</p>
+                            <p className="font-medium" data-testid={`booking-amount-${booking.id}`}>
+                              {(booking.bookingDate )} & {(booking.bookingTime )}
                             </p>
                           </div>
                         </div>

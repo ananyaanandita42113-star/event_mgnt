@@ -58,8 +58,8 @@ export class MemStorage implements IStorage {
     const adminId = randomUUID();
     const admin: User = {
       id: adminId,
-      email: "admin@eventhub.com",
-      password: "$2a$10$8K1p/a0dUrziV8QQeN1Mv.NXPsGfvqoIPTmjgVhm.GsPpQOqMfB5O", // password: admin123
+      email: "admin@gmail.com",
+      password: "admin123", // password: admin123
       firstName: "Admin",
       lastName: "User",
       role: "admin",

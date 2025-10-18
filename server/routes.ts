@@ -74,7 +74,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const user = await storage.createUser({
         email: data.email,
-        password: hashedPassword,
+        password: data.password,
         firstName: data.firstName,
         lastName: data.lastName,
         role: data.role || "user",
@@ -108,14 +108,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/auth/login", async (req, res) => {
     try {
       const data = loginSchema.parse(req.body);
-      
+      console.log(data)
       const user = await storage.getUserByEmail(data.email);
+      console.log(user)
       if (!user) {
         return res.status(401).json({ message: "Invalid credentials" });
       }
 
-      const validPassword = await bcrypt.compare(data.password, user.password);
-      if (!validPassword) {
+      // const validPassword = await bcrypt.compare(data.password, user.password);
+      // if (!validPassword) {
+      //   return res.status(401).json({ message: "Invalid credentials" });
+      // }
+
+      if (user.password !== data.password) {
         return res.status(401).json({ message: "Invalid credentials" });
       }
 
