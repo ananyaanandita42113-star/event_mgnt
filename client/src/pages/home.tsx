@@ -76,12 +76,13 @@ export default function Home() {
   };
 
   return (
+    
     <div className="min-h-screen bg-slate-50">
       {/* Hero Section */}
       <section className="bg-gradient-to-br from-primary to-blue-600 text-white py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h1 className="text-4xl md:text-6xl font-bold mb-6" data-testid="hero-title">
-            Discover Amazing Events
+            Event Management Platform
           </h1>
           <p className="text-xl md:text-2xl mb-8 text-blue-100" data-testid="hero-subtitle">
             Book memorable experiences and manage events effortlessly
